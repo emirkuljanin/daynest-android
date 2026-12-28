@@ -1,0 +1,6 @@
+code	product_name	brands	energy-kcal_100g	proteins_100g	carbohydrates_100g	fat_100g	countries_tags
+00000042	Almond oats	Nest Kitchen	380	14	55	11	en:demo
+00000043	Blueberry yogurt	Orchard Dairy	96	8	12	2	en:demo
+00000044	Rye crispbread	Willow Mill	340	10	64	4	en:demo
+00000043	Duplicate yogurt	Example	210	15	29	3	en:demo
+00000045	Incomplete example	Example					en:demo

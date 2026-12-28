@@ -18,3 +18,8 @@ captures/
 .cxx/
 *.log
 .DS_Store
+__pycache__/
+*.pyc
+/exports/
+/imports/
+daynest-catalog*.json
