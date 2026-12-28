@@ -42,7 +42,7 @@ private enum class Tab(val title: Int, val icon: Int, val heading: Int) {
 }
 
 @Composable
-internal fun Daynest(model: DiaryViewModel, hinge: Hinge?) = DaynestTheme {
+internal fun Daynest(model: DiaryViewModel, hinge: Hinge?, openCatalog: (Slot) -> Unit) = DaynestTheme {
     val state by model.state.collectAsStateWithLifecycle()
     val diary = state.diary
     var tab by rememberSaveable { mutableStateOf(Tab.TODAY) }
@@ -69,7 +69,7 @@ internal fun Daynest(model: DiaryViewModel, hinge: Hinge?) = DaynestTheme {
                     MealGroups(diary, true, open) {}
                 } else if (tab == Tab.DIARY) {
                     Text(stringResource(R.string.meal_library), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                    Library(diary, open) { tab = Tab.TODAY }
+                    Library(diary, open, openCatalog) { tab = Tab.TODAY }
                 } else {
                     Header(Tab.TODAY, diary.date, state.today, open)
                     Energy(diary) { tab = Tab.GOALS }
@@ -102,7 +102,7 @@ internal fun Daynest(model: DiaryViewModel, hinge: Hinge?) = DaynestTheme {
                                 }
                                 diary == null -> CircularProgressIndicator(Modifier.align(Alignment.Center))
                                 else -> Destinations(tab, { tab = Tab.TODAY }) { destination ->
-                                    DiaryPane(destination, diary, state.today, split, open, save) { tab = it }
+                                    DiaryPane(destination, diary, state.today, split, open, save, openCatalog) { tab = it }
                                 }
                             }
                         }
@@ -113,7 +113,7 @@ internal fun Daynest(model: DiaryViewModel, hinge: Hinge?) = DaynestTheme {
     }
     if (diary != null) {
         overlay?.let { page ->
-            Editor(page, diary, state.today, hinge, model::select, { overlay = null }) { change ->
+            Editor(page, diary, state.today, hinge, openCatalog, model::select, { overlay = null }) { change ->
                 model.save(model.editingDate ?: diary.date, change)
                 overlay = null
             }
@@ -199,6 +199,7 @@ private fun DiaryPane(
     split: Boolean,
     open: (Overlay) -> Unit,
     save: (Change) -> Unit,
+    openCatalog: (Slot) -> Unit,
     select: (Tab) -> Unit,
 ) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
@@ -223,7 +224,7 @@ private fun DiaryPane(
                     )
                     MealGroups(diary, true, open) {}
                 }
-                Tab.MEALS -> Library(diary, open) { select(Tab.DIARY) }
+                Tab.MEALS -> Library(diary, open, openCatalog) { select(Tab.DIARY) }
                 Tab.GOALS -> GoalsEditor(diary.goals) {
                     save(Change.SetGoals(it))
                     select(Tab.TODAY)

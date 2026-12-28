@@ -10,6 +10,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -34,6 +35,7 @@ internal fun MealGroups(diary: Diary, expanded: Boolean, open: (Overlay) -> Unit
             val title = stringResource(slot.title)
             val entries = diary.entriesFor(slot)
             val portions = entries.map { it.portion }
+            val stackTotal = LocalDensity.current.fontScale > 1.35f
             if (slot.ordinal != 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Row(
@@ -46,9 +48,10 @@ internal fun MealGroups(diary: Diary, expanded: Boolean, open: (Overlay) -> Unit
                     Spacer(Modifier.width(11.dp))
                     Column(Modifier.weight(1f)) {
                         Text(title, fontWeight = FontWeight.SemiBold)
+                        if (stackTotal && entries.isNotEmpty()) Text(stringResource(R.string.kcal, number(portions.total().kcal)))
                         Caption(if (entries.isEmpty()) stringResource(R.string.add_food) else portions.joinToString { it.name })
                     }
-                    if (entries.isNotEmpty()) {
+                    if (!stackTotal && entries.isNotEmpty()) {
                         Text(stringResource(R.string.kcal, number(portions.total().kcal)), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
@@ -144,7 +147,8 @@ internal fun Support(diary: Diary, open: (Overlay) -> Unit) {
 }
 
 @Composable
-internal fun Library(diary: Diary, open: (Overlay) -> Unit, toDiary: () -> Unit) {
+internal fun Library(diary: Diary, open: (Overlay) -> Unit, openCatalog: (Slot) -> Unit, toDiary: () -> Unit) {
+    CatalogButton { openCatalog(defaultSlot()) }
     var filter by rememberSaveable { mutableStateOf("") }
     val query = filter.trim()
     val meals = diary.meals.filter { m -> m.name.contains(query, true) || m.ingredients.any { it.name.contains(query, true) } }

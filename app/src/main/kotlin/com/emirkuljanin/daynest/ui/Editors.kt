@@ -26,6 +26,7 @@ internal fun Editor(
     diary: Diary,
     today: LocalDate,
     hinge: Hinge?,
+    openCatalog: (Slot) -> Unit,
     select: (LocalDate) -> Unit,
     close: () -> Unit,
     save: (Change) -> Unit,
@@ -72,7 +73,7 @@ internal fun Editor(
                                     }
                                     TextButton(onClick = { save(Change.CheckIn(null)) }) { Text(stringResource(R.string.clear)) }
                                 }
-                                is Overlay.Add -> FoodEditor(page, save)
+                                is Overlay.Add -> FoodEditor(page, openCatalog, save)
                                 is Overlay.SaveMeal -> SaveMeal(diary.entriesFor(page.slot).map { it.portion }, save)
                                 is Overlay.Reuse -> ReuseMeal(page, save)
                             }
@@ -85,14 +86,15 @@ internal fun Editor(
 }
 
 @Composable
-private fun Field(
+internal fun Field(
     label: Int,
     value: String,
     keyboard: KeyboardType = KeyboardType.Decimal,
+    maxLength: Int = if (keyboard == KeyboardType.Text) 60 else 12,
     set: (String) -> Unit,
 ) {
     OutlinedTextField(
-        value, { if (it.length <= (if (keyboard == KeyboardType.Text) 60 else 12)) set(it) },
+        value, { if (it.length <= maxLength) set(it) },
         label = { Text(stringResource(label)) },
         singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = keyboard),
         modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp),
@@ -100,7 +102,7 @@ private fun Field(
 }
 
 @Composable
-private fun SelectSlot(selected: Slot, select: (Slot) -> Unit) {
+internal fun SelectSlot(selected: Slot, select: (Slot) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     Box {
         OutlinedButton(onClick = { expanded = true }, Modifier.fillMaxWidth()) {
@@ -118,7 +120,7 @@ private fun SelectSlot(selected: Slot, select: (Slot) -> Unit) {
     }
 }
 
-private fun Double?.editable() = this?.toBigDecimal()?.stripTrailingZeros()?.toPlainString().orEmpty()
+internal fun Double?.editable() = this?.toBigDecimal()?.stripTrailingZeros()?.toPlainString().orEmpty()
 
 internal fun String.amount(): Double? {
     val normalized = trim().replace(',', '.')
@@ -127,7 +129,7 @@ internal fun String.amount(): Double? {
 }
 
 @Composable
-private fun FoodEditor(page: Overlay.Add, save: (Change) -> Unit) {
+private fun FoodEditor(page: Overlay.Add, openCatalog: (Slot) -> Unit, save: (Change) -> Unit) {
     val original = page.original
     val item = original?.portion ?: page.recent
     val base = item?.perServing
@@ -142,6 +144,7 @@ private fun FoodEditor(page: Overlay.Add, save: (Change) -> Unit) {
     val calories = kcal.amount()
     val valid = name.isNotBlank() && calories != null && servings != null &&
         listOf(protein, carbs, fat).all { it.isBlank() || it.amount() != null }
+    if (item == null && name.isBlank() && kcal.isEmpty()) CatalogButton { openCatalog(slot) }
     SelectSlot(slot) { slot = it }
     Field(R.string.name, name, KeyboardType.Text) { name = it }
     Text(stringResource(R.string.food_hint), style = MaterialTheme.typography.bodyMedium)
@@ -203,19 +206,19 @@ private fun ReuseMeal(page: Overlay.Reuse, save: (Change) -> Unit) {
 }
 
 @Composable
-private fun Total(calories: Double) {
+internal fun Total(calories: Double) {
     Text(stringResource(R.string.meal_group, stringResource(R.string.total), stringResource(R.string.kcal, number(calories, 1))))
 }
 
 @Composable
-private fun Primary(title: Int, enabled: Boolean, action: () -> Unit) {
+internal fun Primary(title: Int, enabled: Boolean, action: () -> Unit) {
     Button(onClick = action, enabled = enabled, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
         Text(stringResource(title))
     }
 }
 
 @Composable
-private fun Remove(title: Int, question: Int, confirm: () -> Unit) {
+internal fun Remove(title: Int, question: Int, confirm: () -> Unit) {
     var ask by remember { mutableStateOf(false) }
     TextButton(onClick = { ask = true }) { Text(stringResource(title), color = MaterialTheme.colorScheme.error) }
     if (ask) AlertDialog(

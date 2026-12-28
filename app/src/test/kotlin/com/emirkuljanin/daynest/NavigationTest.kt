@@ -7,6 +7,10 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isNotSelected
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -39,5 +43,24 @@ class NavigationTest {
         compose.onNodeWithText("Meal library").assertIsDisplayed()
         compose.onNodeWithText("Go to diary").performScrollTo().performClick()
         compose.onNodeWithText("Food diary").assertIsDisplayed()
+    }
+    @Test fun saveBarcodeAndLogHalfOfOneHundredGrams() {
+        awaitText("Set goal")
+        compose.onNode(hasText("Meals") and hasClickAction()).performClick()
+        compose.onNodeWithText("Barcode catalog").performClick()
+        awaitText("Start with a barcode")
+        compose.onNodeWithText("New product").performClick()
+        compose.onNodeWithText("Barcode").performTextInput("00000071")
+        compose.onNodeWithText("Food name").performTextInput("Test flakes")
+        compose.onNodeWithText("Per 100 g").performClick()
+        compose.onNodeWithText("Calories (kcal)").performTextInput("310")
+        compose.onNodeWithText("Save product").performScrollTo().performClick()
+        awaitText("Test flakes")
+        compose.onNodeWithText("Test flakes").performClick()
+        compose.onNodeWithText("Amount (g)").performTextReplacement("50")
+        compose.onNodeWithText("Add to diary").performScrollTo().performClick()
+        compose.onNode(hasText("Today") and isNotSelected()).performClick()
+        awaitText("155")
+        compose.onNodeWithText("155").assertIsDisplayed()
     }
 }
