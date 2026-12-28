@@ -21,4 +21,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "Daynest"
-include(":app")
+include(":app", ":architecture-tests")

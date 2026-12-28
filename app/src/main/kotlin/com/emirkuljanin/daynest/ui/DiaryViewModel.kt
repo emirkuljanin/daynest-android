@@ -1,6 +1,6 @@
 package com.emirkuljanin.daynest.ui
 
-import android.database.sqlite.SQLiteException
+import com.emirkuljanin.daynest.domain.StorageFailure
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -74,7 +74,7 @@ internal class DiaryViewModel(
                 try {
                     val diary = repository.load(date, change)
                     mutable.value = ScreenState(currentDate(), diary, busy = false)
-                } catch (_: SQLiteException) {
+                } catch (_: StorageFailure) {
                     failedDate = date
                     mutable.value = mutable.value.copy(busy = false, error = true)
                 }

@@ -1,4 +1,5 @@
 plugins {
+    alias(libs.plugins.roborazzi)
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)
 }
@@ -42,7 +43,16 @@ dependencies {
     implementation(libs.lifecycle.compose)
     implementation(libs.lifecycle.viewmodel)
     implementation(libs.coroutines)
+    testImplementation(libs.roborazzi)
+    testImplementation(libs.roborazzi.compose)
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
     testImplementation(libs.compose.test)
+    debugImplementation(libs.compose.test.manifest)
 }
+
+roborazzi {
+    outputDir.set(file("src/test/screenshots"))
+}
+
+tasks.named("preBuild") { dependsOn(":architecture-tests:test") }

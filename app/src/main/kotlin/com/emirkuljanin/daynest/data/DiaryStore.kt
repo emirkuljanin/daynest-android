@@ -3,6 +3,8 @@ package com.emirkuljanin.daynest.data
 import android.content.ContentValues
 import android.content.Context
 import android.database.Cursor
+import android.database.sqlite.SQLiteException
+import com.emirkuljanin.daynest.domain.StorageFailure
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import com.emirkuljanin.daynest.domain.Appetite
@@ -43,13 +45,21 @@ class DiaryStore(
 
     // Read back the new snapshot before committing, so a failed refresh rolls the write back.
     override suspend fun load(date: LocalDate, change: Change?): Diary = withContext(dispatcher) {
+        try {
+            transact(date, change)
+        } catch (failure: SQLiteException) {
+            throw StorageFailure(failure)
+        }
+    }
+
+    private fun transact(date: LocalDate, change: Change?): Diary {
         val db = writableDatabase
         db.beginTransaction()
         try {
             if (change != null) db.applyChange(date.toString(), change)
             val snapshot = db.readDiary(date)
             db.setTransactionSuccessful()
-            snapshot
+            return snapshot
         } finally {
             db.endTransaction()
         }

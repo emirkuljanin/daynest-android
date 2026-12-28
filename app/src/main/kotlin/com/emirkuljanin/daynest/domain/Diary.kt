@@ -77,6 +77,8 @@ sealed interface Change {
     data class CheckIn(val appetite: Appetite?) : Change
 }
 
+class StorageFailure(cause: Throwable) : RuntimeException(cause)
+
 interface DiaryRepository {
     suspend fun load(date: LocalDate, change: Change? = null): Diary
 }
