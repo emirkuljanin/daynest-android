@@ -1,0 +1,7 @@
+<resources>
+    <color name="paper">#0F1C17</color>
+    <style name="Theme.Daynest" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/paper</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>
