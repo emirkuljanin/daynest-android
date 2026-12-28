@@ -10,4 +10,6 @@
 
 **Adaptive layout** uses one primary surface on small windows. At 720 dp or wider show paired content. At 1000 dp or wider with enough height, offer rail navigation. Separating folds take precedence over width thresholds. Check both flat and folded windows, text scaling and keyboard access.
 
-The proof of concept also calls for an offline personal food catalog and local camera scanning. Preserve leading zeros in barcodes. Let a person correct a missing product manually or review an on-device label read. No remote lookups or SDK metrics. Check for uploads separately from offline operation. Evaluate ZXing-C++ and Tesseract with bundled language files before committing to a scanner.
+**Barcode catalog** opens from Meals and an empty food form. Create, find, correct and remove products offline. Keep the barcode fixed when editing. Use the label basis to scale the amount at logging time. Review imports first and never overwrite an existing record. The [portable catalog](catalog.md) contains products only and can be transferred through a local file. Do not include diary entries, personal goals or check-ins.
+
+The proof of concept still calls for local camera scanning. Preserve leading zeros in barcodes. Let a person correct a missing product manually or review an on-device label read. No remote lookups or SDK metrics. Check for uploads separately from offline operation. Evaluate ZXing-C++ and Tesseract with bundled language files before committing to a scanner.
