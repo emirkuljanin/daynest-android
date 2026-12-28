@@ -7,6 +7,7 @@ import android.database.sqlite.SQLiteException
 import com.emirkuljanin.daynest.domain.StorageFailure
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import androidx.core.database.sqlite.transaction
 import com.emirkuljanin.daynest.domain.Appetite
 import com.emirkuljanin.daynest.domain.Change
 import com.emirkuljanin.daynest.domain.Diary
@@ -25,10 +26,11 @@ import kotlinx.coroutines.withContext
 class DiaryStore(
     context: Context,
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
-) : SQLiteOpenHelper(context.applicationContext, "daynest.db", null, 1), DiaryRepository {
+) : SQLiteOpenHelper(context.applicationContext, "daynest.db", null, 2), DiaryRepository {
     override fun onConfigure(db: SQLiteDatabase) = db.setForeignKeyConstraintsEnabled(true)
 
     override fun onCreate(db: SQLiteDatabase) {
+        createProducts(db)
         db.execSQL("CREATE TABLE goals (id INTEGER PRIMARY KEY, energy INTEGER, protein INTEGER, carbs INTEGER, fat INTEGER, water INTEGER, support INTEGER NOT NULL)")
         db.execSQL("CREATE TABLE days (day TEXT PRIMARY KEY, water INTEGER NOT NULL DEFAULT 0, appetite TEXT)")
         db.execSQL("CREATE TABLE meals (id INTEGER PRIMARY KEY, name TEXT NOT NULL, portions INTEGER NOT NULL CHECK(portions > 0))")
@@ -40,7 +42,18 @@ class DiaryStore(
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        error("Migration required for schema $oldVersion to $newVersion")
+        if (oldVersion < 2) createProducts(db)
+    }
+
+    private fun createProducts(db: SQLiteDatabase) {
+        db.execSQL(
+            """CREATE TABLE products (
+                code TEXT PRIMARY KEY NOT NULL, name TEXT NOT NULL, brand TEXT NOT NULL,
+                basis TEXT NOT NULL, kcal REAL NOT NULL, protein REAL, carbs REAL, fat REAL,
+                origin TEXT NOT NULL
+            )""",
+        )
+        db.execSQL("CREATE INDEX products_by_name ON products(name COLLATE NOCASE,code)")
     }
 
     // Read back the new snapshot before committing, so a failed refresh rolls the write back.
@@ -52,17 +65,9 @@ class DiaryStore(
         }
     }
 
-    private fun transact(date: LocalDate, change: Change?): Diary {
-        val db = writableDatabase
-        db.beginTransaction()
-        try {
-            if (change != null) db.applyChange(date.toString(), change)
-            val snapshot = db.readDiary(date)
-            db.setTransactionSuccessful()
-            return snapshot
-        } finally {
-            db.endTransaction()
-        }
+    private fun transact(date: LocalDate, change: Change?): Diary = writableDatabase.transaction {
+        if (change != null) applyChange(date.toString(), change)
+        readDiary(date)
     }
 
     private fun SQLiteDatabase.applyChange(day: String, change: Change) {

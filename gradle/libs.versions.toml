@@ -14,6 +14,7 @@ compileMinor = "2"
 targetSdk = "37"
 minSdk = "26"
 
+csv = "1.10.0"
 roborazzi = "1.82.0"
 konsist = "0.18.1"
 
@@ -41,4 +42,5 @@ compose-test = { module = "androidx.compose.ui:ui-test-junit4" }
 roborazzi = { module = "io.github.takahirom.roborazzi:roborazzi", version.ref = "roborazzi" }
 roborazzi-compose = { module = "io.github.takahirom.roborazzi:roborazzi-compose", version.ref = "roborazzi" }
 konsist = { module = "com.lemonappdev:konsist", version.ref = "konsist" }
+csv = { module = "org.apache.commons:commons-csv", version.ref = "csv" }
 compose-test-manifest = { module = "androidx.compose.ui:ui-test-manifest" }
