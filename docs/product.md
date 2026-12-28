@@ -13,3 +13,9 @@
 **Barcode catalog** opens from Meals and an empty food form. Create, find, correct and remove products offline. Keep the barcode fixed when editing. Use the label basis to scale the amount at logging time. Review imports first and never overwrite an existing record. The [portable catalog](catalog.md) contains products only and can be transferred through a local file. Do not include diary entries, personal goals or check-ins.
 
 The proof of concept still calls for local camera scanning. Preserve leading zeros in barcodes. Let a person correct a missing product manually or review an on-device label read. No remote lookups or SDK metrics. Check for uploads separately from offline operation. Evaluate ZXing-C++ and Tesseract with bundled language files before committing to a scanner.
+
+## Roadmap
+
+[Personal stats and goal suggestions](https://trello.com/c/ONChUoTU/7-add-optional-personal-stats-and-daily-goal-suggestions) are planned for Daily Goals. Keep the diary and manual targets usable without a profile. Ask for age in years, height, current weight, activity level and whether the person wants to maintain, gain or lose weight. Support metric and imperial units. Keep gender optional. If an equation uses sex, explain it separately and never infer a value from gender. Store the profile locally and allow editing and deletion. Keep it out of catalog exports.
+
+Before implementing estimates, review and document the method, its intended population and its limitations. Use the [NIDDK Body Weight Planner](https://www.niddk.nih.gov/bwp) as a reference for adult inputs. Preview estimated calories and any supported nutrient suggestions alongside current goals. Let the user edit and apply them explicitly. Changing profile values, GLP-1 support or check-ins must leave saved targets alone.
