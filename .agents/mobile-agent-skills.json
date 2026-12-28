@@ -1,0 +1,23 @@
+{
+  "source": "mobile-agent-skills",
+  "files": {
+    ".agents/skills/add-feature/SKILL.md": "f881b07a28c11e2c8676b66b1b8346d674dcb23115d62de8cc482054bbe44047",
+    ".agents/skills/android-architecture/SKILL.md": "32aa3a87f86afbefa6855d7347b7668adf5a9b5577095ce0603498b04dae0046",
+    ".agents/skills/android-background-work/SKILL.md": "811f14e2f3e8c4e1e4205fcfbb4082921a463bdb561fc687dd1187776add1941",
+    ".agents/skills/android-ble/SKILL.md": "0f3cff90460d80000ec9e64cb06377121b4b74b70c90c89c574443f25f684f88",
+    ".agents/skills/android-build-and-ci/SKILL.md": "85d10e8b53534843cf1d7438c6660976aa721dad5fbd5388ef1e1dd609068478",
+    ".agents/skills/android-secure-storage/SKILL.md": "9526dd3333700a4a8d2c15fe8663d88245da418d33ceb73bab5647b46ee8b944",
+    ".agents/skills/android-testing/SKILL.md": "79b354dcfb483b76fd287b9a2fdf2ef71905b4c81086c436b24984e3fd42665b",
+    ".agents/skills/app-translations/SKILL.md": "9102363eac933eb6b9d32d6d048844bb98ec24879246e704901c87699b5df801",
+    ".agents/skills/architecture-decisions/SKILL.md": "5fe669dfa858a017cf280ac9b2ae6f160f089eb39168942c55ebccf2cf4a8b99",
+    ".agents/skills/compose-ui/SKILL.md": "96b44fa0fd2713b08f127f3cbb0b5fbe72398114f7f17c13959ef1261a501df1",
+    ".agents/skills/feature-parity/SKILL.md": "ef88f06511d1e4b138b2d425a2227c9e066a29207c26ddc54c0ee4ba706a9530",
+    ".agents/skills/kotlin-conventions/SKILL.md": "c3f7e22f3a9bdfadcbbc1468cdcb991b30096e58423fac14206df75de5cde72c",
+    ".agents/skills/kotlin-testing/SKILL.md": "32f9f46f99a6792ebafbf66a3174950ff81c4c0e151c89b5ee5cadaae5688763",
+    ".agents/skills/on-device-scanning/SKILL.md": "b274ce6ff2b9f22878a9bc7ccaef5c7768203d2d1e0bfa05a94f28d89b3558d2",
+    ".agents/skills/project-setup/SKILL.md": "0aecc346a51502b166a55f1ae49f83d3ad10479f78eb125fd887a0ad806b92be",
+    ".agents/skills/release-and-readme/SKILL.md": "bba6c1db137507fde831bc57fa01ad6cd9a3017cb3eb0f115dd1ef593f94325e",
+    ".agents/skills/secrets-and-privacy/SKILL.md": "2ca31aef1f40a9bc6aa98c9af439f837ab504067727bb3504e730f7eb41bf1fb",
+    ".agents/skills/toolchain-upgrade/SKILL.md": "559bb82ff1a6c950ea0dcb4077c94b2f3a6ae0ca9c157be100d6901fc4220ada"
+  }
+}
