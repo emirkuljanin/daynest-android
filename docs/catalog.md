@@ -1,6 +1,6 @@
 # Offline product catalogs
 
-In **Meals → Barcode catalog**, choose **New product** or **Import**. The same catalog is available from a blank food form. A search accepts a name, brand or 4–14 digit product code. Daynest treats codes as text, including leading zeros. Select a product to change the serving amount and meal group, edit its label or remove it. Changes leave previous diary and meal snapshots intact.
+In **Meals → Barcode catalog**, choose [**Scan barcode**](scanning.md), **New product** or **Import**. The same catalog is available from a blank food form. A search accepts a name, brand or 4–14 digit product code. Daynest treats codes as text, including leading zeros. Select a product to change the serving amount and meal group, edit its label or remove it. Changes leave previous diary and meal snapshots intact.
 
 **Export** writes a UTF-8 Daynest v1 JSON file. Choose a private device location. The system picker requests local files only. Other file managers control their own storage. The file contains the products in plain text, including brands, codes, label values and source. Anyone with the file can read it. Diary dates, goals, meals, check-ins and water are excluded. There is no full backup yet.
 
