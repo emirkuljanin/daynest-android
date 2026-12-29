@@ -34,10 +34,14 @@ Start with fictional records. Install the APK over the previous local debug buil
 3. Save Breakfast as a meal with a yield of one serving. Select yesterday and log half a serving from Meals. Expect 75 kcal on that day and the original 150 kcal today.
 4. Reopen Daynest offline. Confirm both days, the meal and the targets are still present. Resize while typing in a new entry if possible.
 
+## Publication and review
+
+The [initial Android source](https://github.com/emirkuljanin/daynest-android/commit/3620f72c51aaa94e126a3b28f513ca7d1581c3cd) is public. The debug build still awaits manual acceptance. Further updates follow the [pull request workflow](../AGENTS.md#pull-requests), including independent review before each push and Emir's approval before merge.
+
 ## Open work
 
 - Await Emir's manual result. No physical device, real hinge, accessibility service or network traffic trace has been tested. Airplane mode alone cannot establish the absence of outbound attempts.
 - Add local camera decoding and editable label recognition. Verify offline first use and inspect traffic separately. The current format checks use synthetic extracts. The full public catalogs have not been processed.
-- After Emir accepts a stable baseline, publish Android separately and set up [agent-confidence](https://github.com/emirkuljanin/agent-confidence) and GitHub Actions following [the-one-ring](https://github.com/emirkuljanin/the-one-ring). Include pinned actions, outgoing secret scans, formatting, static analysis, Android lint, the existing Konsist and Roborazzi checks, unit tests and an APK job after checks pass.
+- After Emir accepts a stable baseline, set up [agent-confidence](https://github.com/emirkuljanin/agent-confidence) hooks and GitHub Actions following [the-one-ring](https://github.com/emirkuljanin/the-one-ring). Include pinned actions, outgoing secret scans, formatting, static analysis, Android lint, the existing Konsist and Roborazzi checks, unit tests and an APK job after checks pass.
 - [Personal stats and goal suggestions](https://trello.com/c/ONChUoTU/7-add-optional-personal-stats-and-daily-goal-suggestions) are on the roadmap. Targets remain manual in this build.
 - Native Swift is a separate project after this proof of concept. Workouts and optional step import remain deferred.
