@@ -16,8 +16,8 @@ android {
         applicationId = "com.emirkuljanin.daynest"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
     }
 
     buildTypes {
@@ -44,6 +44,11 @@ dependencies {
     implementation(libs.lifecycle.viewmodel)
     implementation(libs.coroutines)
     implementation(libs.csv)
+    implementation(libs.camera.view)
+    implementation(libs.camera.camera2)
+    implementation(libs.camera.lifecycle)
+    implementation(libs.zxing)
+    implementation(libs.tesseract)
     testImplementation(libs.roborazzi)
     testImplementation(libs.roborazzi.compose)
     testImplementation(libs.junit)
