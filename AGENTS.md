@@ -11,7 +11,13 @@ Read [product](docs/product.md), [status](docs/status.md) and [decisions](docs/a
 - Test compact, expanded and resizable windows. Keep actions clear of separating hinges. No orientation locks. Preserve selection and work in progress across transitions. Strings live in resources.
 - GLP-1 support is opt-in inside Goals. Never infer targets or treatment changes from medication or appetite.
 - Use the Daynest Trello board. Check for the existing ticket first. Manage Backlog, To-Do, In progress and Done. Hand testable work to Emir in Testing with build, steps, results and limitations. Wait for his manual verdict. Flag questions with the orange Needs Emir label.
-- Use short commit titles, a blank line and two brief bullets. Single author only. Omit attribution trailers. Commit focused changes locally as work progresses. Scan staged files with Gitleaks before each commit. Keep Daynest local until Emir approves the first stable build. Confirm before destructive data operations, release or publishing.
+- Use short commit titles, a blank line and two brief bullets. Single author only. Omit attribution trailers. Commit focused changes locally as work progresses. Scan staged files with Gitleaks before each commit. Confirm before destructive data operations or publishing a release.
+
+## Pull requests
+
+1. Start each change, including documentation and CI, on a topic branch from an up-to-date `origin/main`. Never push directly to `main`.
+2. Before each push, including updates to a PR, follow the [shared pre-push QA workflow](https://github.com/emirkuljanin/agent-confidence/blob/aa1442e574a229a1f5ea07e3a6ceb8521748a283/template/.agents/skills/pre-push-qa/SKILL.md). Scan the outgoing commits, run the applicable checks and get independent reviews for the commits being pushed. Use a fresh QA reviewer for documentation and both QA and code reviewers for code. Resolve findings, rerun checks and reviews after fixes, and record the result for the current commit. Follow these steps manually until the hooks are installed.
+3. Push the reviewed branch and open or update its PR against `main`. Include the verification results and link the PR to the Trello card. Leave it open for Emir to review. Wait for his explicit approval of the latest revision before merge. Keep the separate manual testing handoff in Trello.
 
 ## Checks
 
