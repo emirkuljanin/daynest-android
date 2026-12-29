@@ -4,7 +4,7 @@ package com.emirkuljanin.daynest.domain
 const val CATALOG_PAGE_SIZE = 20
 const val CATALOG_LIMIT = 10_000
 enum class Basis { SERVING, G100, ML100, LABEL100 }
-enum class Origin { PERSONAL, OPEN_FOOD_FACTS, USDA }
+enum class Origin { PERSONAL, OPEN_FOOD_FACTS, USDA, REVIEWED_LABEL }
 
 fun validBarcode(value: String) = value.length in 4..14 && value.all { it in '0'..'9' }
 

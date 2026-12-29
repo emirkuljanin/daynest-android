@@ -1,6 +1,12 @@
 package com.emirkuljanin.daynest
 
 import com.emirkuljanin.daynest.domain.*
+import com.emirkuljanin.daynest.capture.RecognitionQueue
+import com.emirkuljanin.daynest.capture.interruptibleRead
+import com.emirkuljanin.daynest.ui.ScanSession
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.*
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -11,6 +17,9 @@ class ScanTest {
         assertEquals("012345678905", RetailCode.parse("0012345678905")?.keys?.get(1))
         assertEquals("042100005264", RetailCode.parse("04252614", true)?.keys?.get(1))
         assertEquals("96385074", RetailCode.parse("96385074")?.raw)
+        // This eight-digit UPC-E representation is also a valid, unrelated EAN-8.
+        assertNotNull(RetailCode.parse("04301141"))
+        assertFalse("04301141" in requireNotNull(RetailCode.parse("043010000011")).keys)
         assertNull(RetailCode.parse("012345678901"))
         assertNull(RetailCode.parse("https://invalid.example"))
         assertNull(RetailCode.parse("9876"))
@@ -31,6 +40,57 @@ class ScanTest {
         assertTrue(NutritionPanel.parse(ambiguous).empty)
         assertTrue(NutritionPanel.parse(listOf("Calories -10", "Protein 2 mg")).empty)
         assertEquals(122.5, NutritionPanel.parse(listOf("Energy: 513 kJ / 122,5 kcal")).kcal)
+    }
+
+    @Test fun leaveAmbiguousThousandsAndDecimalsForReview() {
+        assertTrue(NutritionPanel.parse(listOf("Calories 1,000", "Protein 1.000 g")).empty)
+        assertTrue(NutritionPanel.parse(listOf("1.000 kcal")).empty)
+        assertEquals(LabelDraft(122.5, 1.2), NutritionPanel.parse(listOf("122,5 kcal", "Protein 1.2 g")))
+    }
+
+    @Test fun dismissedAndRepeatedResultsCannotChangeTheDraft() {
+        var changes = 0
+        val first = ScanSession()
+        val pending = { first.accept { changes++ } }
+        first.cancel()
+        val next = ScanSession()
+        pending()
+        assertEquals(0, changes)
+        next.accept {
+            changes++
+            next.accept { changes++ }
+        }
+        next.accept { changes++ }
+        assertEquals(1, changes)
+    }
+
+    @Test fun cancelledReaderStopsBeforeRetryAndCannotPublish() = runBlocking {
+        val queue = RecognitionQueue()
+        val started = CompletableDeferred<Unit>()
+        val stopped = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val order = mutableListOf<String>()
+        val first = launch {
+            queue.run {
+                try {
+                    interruptibleRead({ stopped.countDown() }) {
+                        started.complete(Unit)
+                        check(stopped.await(5, TimeUnit.SECONDS))
+                        check(release.await(5, TimeUnit.SECONDS))
+                    }
+                    order.add("stale")
+                } finally {
+                    order.add("recycle")
+                }
+            }
+        }
+        withTimeout(5_000) { started.await() }
+        first.cancel()
+        assertEquals(0L, stopped.count)
+        val retry = launch(start = CoroutineStart.UNDISPATCHED) { queue.run { order.add("retry") } }
+        release.countDown()
+        joinAll(first, retry)
+        assertEquals(listOf("recycle", "retry"), order)
     }
 
     @Test fun doNotInventUnclearOrMissingValues() {

@@ -63,6 +63,50 @@ class CatalogTest {
         model.close()
     }
 
+    @Test fun shortCodesAndTheirLongFormsFindEachOtherWithExactPriority() = runBlocking {
+        val model = CatalogViewModel(store)
+        model.open(Slot.LUNCH, day)
+        for ((short, long) in listOf("96385074" to "00000096385074", "04252614" to "042100005264")) {
+            val savedShort = item.copy(code = short)
+            val savedLong = item.copy(code = long)
+            val shortCode = requireNotNull(RetailCode.parse(short, compressed = short == "04252614"))
+            val longCode = requireNotNull(RetailCode.parse(long))
+            store.save(savedShort, false)
+            model.scanned(longCode)
+            assertEquals(CatalogScreen.Log(savedShort), model.screen)
+            model.back()
+            store.save(savedLong, false)
+            model.scanned(longCode)
+            assertEquals(CatalogScreen.Log(savedLong), model.screen)
+            model.back()
+            store.remove(short)
+            model.scanned(shortCode)
+            assertEquals(CatalogScreen.Log(savedLong), model.screen)
+            model.back()
+        }
+        model.close()
+    }
+
+    @Test fun reviewedLabelSourceSurvivesReopenCorrectionAndLegacyTransfer() = runBlocking {
+        val label = item.copy(code = "00000017", origin = Origin.REVIEWED_LABEL)
+        store.save(item, false)
+        store.save(label, false)
+        diary.close()
+        val reopened = store.find(label.code).products.single()
+        assertEquals(Origin.REVIEWED_LABEL, reopened.origin)
+        store.save(reopened.copy(name = "Corrected"), true)
+        assertEquals(2, store.export("test"))
+        file = output.toByteArray()
+        assertFalse(file.decodeToString().contains("REVIEWED_LABEL"))
+        store.remove(item.code)
+        store.remove(label.code)
+        assertEquals(2, store.confirm(store.preview("test")))
+        assertEquals(Origin.REVIEWED_LABEL, store.find(label.code).products.single().origin)
+        assertEquals(Origin.PERSONAL, store.find(item.code).products.single().origin)
+        file = """{"daynestCatalog":1,"products":[{"code":"0022","name":"Demo","origin":"PERSONAL","basis":"G100","kcal":4}]}""".toByteArray()
+        assertEquals(Origin.PERSONAL, store.preview("test").products.single().origin)
+    }
+
     @Test fun versionOneDiaryUpgradesWithoutLosingHistory() = runBlocking {
         app.openOrCreateDatabase("daynest.db", Context.MODE_PRIVATE, null).use { db ->
             diary.onCreate(db)

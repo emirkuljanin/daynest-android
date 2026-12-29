@@ -7,16 +7,42 @@ internal class RetailCode private constructor(val raw: String, val keys: List<St
             if (raw.any { it !in '0'..'9' }) return null
             val digits = if (compressed) expand(raw) ?: return null else raw
             if (digits.length !in setOf(8, 12, 13, 14)) return null
-            val sum = digits.reversed().mapIndexed { i, c -> c.digitToInt() * if (i % 2 == 0) 1 else 3 }.sum()
-            if (sum % 10 != 0) return null
+            if (!validCheckDigit(digits)) return null
             val keys = linkedSetOf(raw, digits)
             val gtin = digits.padStart(14, '0')
             if (digits.length != 8 && gtin.startsWith('0')) {
                 keys.add(gtin.takeLast(13))
                 if (gtin.startsWith("00")) keys.add(gtin.takeLast(12))
             }
+            if (gtin.startsWith("000000")) keys.add(gtin.takeLast(8))
             keys.add(gtin)
+            if (gtin.startsWith("00")) {
+                // A catalog key is just digits. Never guess a UPC-E alias that could also be EAN-8.
+                val short = compress(gtin.takeLast(12))
+                if (short != null && !validCheckDigit(short)) keys.add(short)
+            }
             return RetailCode(raw, keys.toList())
+        }
+
+        private fun validCheckDigit(value: String) = value.reversed()
+            .mapIndexed { i, c -> c.digitToInt() * if (i % 2 == 0) 1 else 3 }.sum() % 10 == 0
+
+        private fun compress(upc: String): String? {
+            if (upc.first() !in "01") return null
+            val maker = upc.substring(1, 6)
+            val product = upc.substring(6, 11)
+            val body = when {
+                maker.takeLast(3) in setOf("000", "100", "200") && product.startsWith("00") ->
+                    maker.take(2) + product.takeLast(3) + maker[2]
+                maker.endsWith("00") && maker[2] >= '3' && product.startsWith("000") ->
+                    maker.take(3) + product.takeLast(2) + '3'
+                maker.endsWith('0') && maker[3] != '0' && product.startsWith("0000") ->
+                    maker.take(4) + product.last() + '4'
+                !maker.endsWith('0') && product.startsWith("0000") && product.last() >= '5' ->
+                    maker + product.last()
+                else -> return null
+            }
+            return upc.first() + body + upc.last()
         }
 
         private fun expand(raw: String): String? {
@@ -81,7 +107,11 @@ internal object NutritionPanel {
                 (line.startsWith("per") || line.startsWith("100") || line.startsWith("nutrition")) }
         }.keys
         if (units.size > 1) return LabelDraft()
-        fun MatchResult.valueNumber() = groupValues[1].replace(',', '.').toDoubleOrNull()?.takeIf { it in 0.0..999999.0 }
+        fun MatchResult.valueNumber(): Double? {
+            val value = groupValues[1].replace(',', '.')
+            if (value.substringAfter('.', "").length == 3) return null
+            return value.toDoubleOrNull()?.takeIf { it in 0.0..999999.0 }
+        }
         val kcal = normalized.singleOrNull { "kcal" in it || it.startsWith("calories") && !it.startsWith("calories from") }
             ?.let { energy.matchEntire(it) ?: simpleCalories.matchEntire(it) }?.valueNumber()
         fun macro(name: Regex): Double? {

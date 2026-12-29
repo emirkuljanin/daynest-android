@@ -41,6 +41,21 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+// All UI callbacks arrive on the main thread. End the session before the dialog leaves composition.
+internal class ScanSession {
+    private var open = true
+
+    fun cancel() {
+        open = false
+    }
+
+    fun accept(action: () -> Unit) {
+        if (!open) return
+        open = false
+        action()
+    }
+}
+
 @Composable
 internal fun ScanButton(
     hinge: Hinge?,
@@ -57,7 +72,9 @@ internal fun ScanButton(
         Text(title)
     }
     if (opened) {
-        val close = { opened = false }
+        val session = remember { ScanSession() }
+        DisposableEffect(session) { onDispose { session.cancel() } }
+        val close = { session.cancel(); opened = false }
         Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
             AdaptiveWindow(hinge, secondary = null) {
                 Box(Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp), Alignment.Center) {
@@ -67,7 +84,11 @@ internal fun ScanButton(
                                 Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
                                 IconButton(onClick = close) { Glyph(R.drawable.ic_close, stringResource(R.string.close)) }
                             }
-                            ScanContent(label, close, { close(); onCode?.invoke(it) }, { close(); onLabel?.invoke(it) })
+                            ScanContent(
+                                label, close,
+                                code = { session.accept { opened = false; onCode?.invoke(it) } },
+                                result = { session.accept { opened = false; onLabel?.invoke(it) } },
+                            )
                         }
                     }
                 }
@@ -111,12 +132,17 @@ private fun ScanContent(label: Boolean, close: () -> Unit, code: (RetailCode) ->
         val image = photo
         if (error != 0) Text(stringResource(error), color = MaterialTheme.colorScheme.error)
         when {
-            working -> {
-                LinearProgressIndicator(Modifier.fillMaxWidth())
-                Text(stringResource(R.string.scan_reading))
-            }
+            working && image == null -> ReadingProgress()
             image != null -> {
-                CropPanel(image, { photo = image.upright(90); error = 0 }) { x, y ->
+                CropPanel(image, working, {
+                    working = true
+                    error = 0
+                    scope.launch {
+                        val rotated = rotatePhoto { image.upright(90) }
+                        if (rotated == null) error = R.string.scan_bad_image else photo = rotated
+                        working = false
+                    }
+                }) { x, y ->
                     working = true
                     error = 0
                     scope.launch {
@@ -134,7 +160,9 @@ private fun ScanContent(label: Boolean, close: () -> Unit, code: (RetailCode) ->
                         working = false
                     }
                 }
-                TextButton(onClick = { photo = null; live = false; error = 0 }) { Text(stringResource(R.string.scan_again)) }
+                if (!working) {
+                    TextButton(onClick = { photo = null; live = false; error = 0 }) { Text(stringResource(R.string.scan_again)) }
+                }
             }
             else -> {
                 if (live && permitted()) {
@@ -181,13 +209,24 @@ private fun ScanContent(label: Boolean, close: () -> Unit, code: (RetailCode) ->
 }
 
 @Composable
-private fun CropPanel(
+private fun ReadingProgress() {
+    LinearProgressIndicator(Modifier.fillMaxWidth())
+    Text(stringResource(R.string.scan_reading))
+}
+
+@Composable
+internal fun CropPanel(
     photo: Bitmap,
+    working: Boolean,
     rotate: () -> Unit,
     read: (ClosedFloatingPointRange<Float>, ClosedFloatingPointRange<Float>) -> Unit,
 ) {
     val horizontalState = key(photo) { rememberRangeSliderState() }
     val verticalState = key(photo) { rememberRangeSliderState() }
+    if (working) {
+        ReadingProgress()
+        return
+    }
     val x = horizontalState.startValue..horizontalState.endValue
     val y = verticalState.startValue..verticalState.endValue
     val ratio = photo.width.toFloat() / photo.height

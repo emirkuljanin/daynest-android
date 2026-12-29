@@ -230,7 +230,8 @@ private fun ProductInfo(item: Product, showSource: Boolean = true) {
     if (showSource) when (item.origin) {
         Origin.OPEN_FOOD_FACTS -> Caption(stringResource(R.string.catalog_source))
         Origin.USDA -> Caption(stringResource(R.string.catalog_usda))
-        Origin.PERSONAL -> Unit
+        Origin.PERSONAL -> Caption(stringResource(R.string.catalog_manual))
+        Origin.REVIEWED_LABEL -> Caption(stringResource(R.string.catalog_reviewed_label))
     }
 }
 
@@ -290,11 +291,15 @@ private fun ProductEditor(model: CatalogViewModel, item: Product?, barcode: Stri
     var carbs by rememberSaveable { mutableStateOf(base?.carbs.editable()) }
     var fat by rememberSaveable { mutableStateOf(base?.fat.editable()) }
     var scanned by rememberSaveable { mutableStateOf(false) }
+    var labelSource by rememberSaveable { mutableStateOf(false) }
     var suggested by rememberSaveable { mutableStateOf<Basis?>(null) }
     var confirmed by rememberSaveable { mutableStateOf(true) }
     if (barcode != null) Text(stringResource(R.string.scan_miss))
     if (item == null) {
         ScanButton(hinge, !model.busy, onLabel = { draft ->
+            if ((kcal.isBlank() && draft.kcal != null) || (protein.isBlank() && draft.protein != null) ||
+                (carbs.isBlank() && draft.carbs != null) || (fat.isBlank() && draft.fat != null)
+            ) labelSource = true
             if (kcal.isBlank()) kcal = draft.kcal.editable()
             if (protein.isBlank()) protein = draft.protein.editable()
             if (carbs.isBlank()) carbs = draft.carbs.editable()
@@ -329,6 +334,7 @@ private fun ProductEditor(model: CatalogViewModel, item: Product?, barcode: Stri
         kcal.amount() != null && listOf(protein, carbs, fat).all { it.isBlank() || it.amount() != null }
     Primary(R.string.catalog_save, valid && !model.busy) {
         val nutrition = Nutrition(kcal.amount() ?: return@Primary, protein.amount(), carbs.amount(), fat.amount())
-        model.save(Product(code, name.trim(), brand.trim(), basis, nutrition, item?.origin ?: Origin.PERSONAL), item != null)
+        val origin = item?.origin ?: if (labelSource) Origin.REVIEWED_LABEL else Origin.PERSONAL
+        model.save(Product(code, name.trim(), brand.trim(), basis, nutrition, origin), item != null)
     }
 }

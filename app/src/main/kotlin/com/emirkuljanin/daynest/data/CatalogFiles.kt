@@ -131,6 +131,7 @@ internal object CatalogFiles {
     private fun JsonReader.readProduct(): Product {
         val fields = mutableMapOf<String, String>()
         val numbers = mutableMapOf<String, Double>()
+        var reviewedLabel: Boolean? = null
         beginObject()
         while (hasNext()) {
             val field = nextName()
@@ -138,6 +139,10 @@ internal object CatalogFiles {
                 "code", "name", "brand", "basis", "origin" -> {
                     require(peek() == JsonToken.STRING && field !in fields)
                     fields[field] = nextString()
+                }
+                "reviewedLabel" -> {
+                    require(peek() == JsonToken.BOOLEAN && reviewedLabel == null)
+                    reviewedLabel = nextBoolean()
                 }
                 "kcal", "protein", "carbs", "fat" -> {
                     require(peek() == JsonToken.NUMBER && field !in numbers)
@@ -147,11 +152,13 @@ internal object CatalogFiles {
             }
         }
         endObject()
+        val source = Origin.valueOf(requireNotNull(fields["origin"]))
+        require(reviewedLabel == null || source == Origin.PERSONAL)
         return Product(
             requireNotNull(fields["code"]), requireNotNull(fields["name"]), fields["brand"].orEmpty(),
             Basis.valueOf(requireNotNull(fields["basis"])),
             Nutrition(requireNotNull(numbers["kcal"]), numbers["protein"], numbers["carbs"], numbers["fat"]),
-            Origin.valueOf(requireNotNull(fields["origin"])),
+            if (reviewedLabel == true) Origin.REVIEWED_LABEL else source,
         )
     }
 
@@ -165,7 +172,11 @@ internal object CatalogFiles {
             for (p in rows) {
                 json.beginObject().name("code").value(p.code).name("name").value(p.name)
                     .name("brand").value(p.brand).name("basis").value(p.basis.name)
-                    .name("origin").value(p.origin.name).name("kcal").value(p.nutrition.kcal)
+                    .name("kcal").value(p.nutrition.kcal)
+                // Keep old v1 readers compatible. They skip the additional source detail.
+                if (p.origin == Origin.REVIEWED_LABEL) {
+                    json.name("origin").value(Origin.PERSONAL.name).name("reviewedLabel").value(true)
+                } else json.name("origin").value(p.origin.name)
                 p.nutrition.protein?.let { json.name("protein").value(it) }
                 p.nutrition.carbs?.let { json.name("carbs").value(it) }
                 p.nutrition.fat?.let { json.name("fat").value(it) }

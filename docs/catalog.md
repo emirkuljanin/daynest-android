@@ -38,6 +38,6 @@ Keep source files under ignored `imports/` and exports under `exports/`. Transfe
 {"daynestCatalog":1,"products":[{"code":"00000042","name":"Almond oats","brand":"Nest Kitchen","basis":"G100","origin":"PERSONAL","kcal":380,"protein":14,"carbs":55,"fat":11}]}
 ```
 
-Basis values are `SERVING`, `G100`, `ML100` or `LABEL100`. The latter means 100 g or 100 ml as printed on the package. Origins are `PERSONAL`, `OPEN_FOOD_FACTS` and `USDA`. Omit unknown macros. Use numbers for nutrients and strings for codes. A product name can contain up to 120 characters and a brand up to 80.
+Basis values are `SERVING`, `G100`, `ML100` or `LABEL100`. The latter means 100 g or 100 ml as printed on the package. Origins are `PERSONAL`, `OPEN_FOOD_FACTS` and `USDA`. A personal product filled from a reviewed label has the optional boolean field `reviewedLabel` set to `true`. Older v1 readers skip this flag and treat it as manual entry. Corrections preserve the source in this version. Omit unknown macros. Use numbers for nutrients and strings for codes. A product name can contain up to 120 characters and a brand up to 80.
 
 Data from Open Food Facts is credited to Open Food Facts contributors under ODbL 1.0. Before sharing any derived catalog review [its attribution and share-alike conditions](https://support.openfoodfacts.org/help/en-gb/12-api-data-reuse/94-are-there-conditions-to-use-the-api). USDA products are sourced from [FoodData Central](https://fdc.nal.usda.gov/).
