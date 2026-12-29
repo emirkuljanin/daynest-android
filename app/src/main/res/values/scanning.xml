@@ -1,0 +1,28 @@
+<resources>
+    <string name="scan_label">Scan nutrition label</string>
+    <string name="scan_code">Scan barcode</string>
+    <string name="camera_unavailable">Camera unavailable. Retry or enter the details manually.</string>
+    <string name="camera_hint">Hold one product barcode in view.</string>
+    <string name="camera_focus">Try moving closer or reducing glare. You can also type the code.</string>
+    <string name="camera_panel">Keep the nutrition panel upright and in focus.</string>
+    <string name="capture_label">Take label photo</string>
+    <string name="scan_private">Camera access is optional. Daynest reads images on this device without saving a copy.</string>
+    <string name="use_camera">Use camera</string>
+    <string name="scan_local">Choose a local image</string>
+    <string name="scan_manual">Return to manual entry</string>
+    <string name="scan_again">Choose another image</string>
+    <string name="scan_reading">Reading on this device…</string>
+    <string name="scan_denied">Camera access is off. You can continue manually.</string>
+    <string name="scan_bad_code">No single readable product code. Choose another image or type the barcode.</string>
+    <string name="scan_bad_label">No clear values. Try cropping to a single English nutrition column or type the details.</string>
+    <string name="scan_bad_image">Could not open this image. Try a different local file.</string>
+    <string name="label_crop">Keep the English nutrient names and one column of values in the bright area.</string>
+    <string name="crop_horizontal">Left and right edges</string>
+    <string name="crop_vertical">Top and bottom edges</string>
+    <string name="scan_rotate">Rotate 90°</string>
+    <string name="read_label">Read selected area</string>
+    <string name="scan_miss">New barcode. Read a label or enter the details below.</string>
+    <string name="scan_verify">Review the label. Existing entries were kept. Check every value and choose the basis before saving.</string>
+    <string name="scan_suggestion">Detected %1$s</string>
+    <string name="scan_basis">Select the serving basis from the package.</string>
+</resources>

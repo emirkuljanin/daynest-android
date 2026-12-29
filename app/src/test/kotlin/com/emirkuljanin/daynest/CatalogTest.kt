@@ -1,8 +1,12 @@
 package com.emirkuljanin.daynest
 
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
 import com.emirkuljanin.daynest.data.*
 import com.emirkuljanin.daynest.domain.*
+import com.emirkuljanin.daynest.ui.CatalogScreen
+import com.emirkuljanin.daynest.ui.CatalogViewModel
 import java.io.ByteArrayOutputStream
 import java.time.LocalDate
 import java.util.zip.GZIPOutputStream
@@ -29,6 +33,35 @@ class CatalogTest {
     private val header = "code\tproduct_name\tbrands\tenergy-kcal_100g\tproteins_100g\tfat_100g\n"
 
     @After fun release() = diary.close()
+
+    @Test fun scanningDoesNotRequireNetworkPermissions() {
+        val info = app.packageManager.getPackageInfo(app.packageName, PackageManager.GET_PERMISSIONS)
+        val permissions = info.requestedPermissions.orEmpty()
+        assertTrue(Manifest.permission.CAMERA in permissions)
+        assertFalse(Manifest.permission.INTERNET in permissions)
+        assertFalse(Manifest.permission.ACCESS_NETWORK_STATE in permissions)
+    }
+
+    @Test fun scannedProductsRequireReviewAndNeverWriteOnLookup() = runBlocking {
+        val model = CatalogViewModel(store)
+        model.open(Slot.LUNCH, day)
+        val code = requireNotNull(RetailCode.parse("0012345678905"))
+        model.scanned(code)
+        assertEquals(CatalogScreen.Edit(null, code.raw), model.screen)
+        assertTrue(store.find("").products.isEmpty())
+        val upc = item.copy(code = "012345678905")
+        store.save(upc, false)
+        model.back()
+        model.scanned(code)
+        assertEquals(CatalogScreen.Log(upc), model.screen)
+        val exact = item.copy(code = code.raw, name = "Exact match")
+        store.save(exact, false)
+        model.back()
+        model.scanned(code)
+        assertEquals(CatalogScreen.Log(exact), model.screen)
+        assertEquals(0.0, diary.load(day).totals.kcal, 0.0)
+        model.close()
+    }
 
     @Test fun versionOneDiaryUpgradesWithoutLosingHistory() = runBlocking {
         app.openOrCreateDatabase("daynest.db", Context.MODE_PRIVATE, null).use { db ->

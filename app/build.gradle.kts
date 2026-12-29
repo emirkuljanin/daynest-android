@@ -38,6 +38,7 @@ dependencies {
     implementation(libs.navigation.runtime)
     implementation(libs.navigation.ui)
     implementation(libs.compose.foundation)
+    implementation(libs.compose.retain)
     implementation(libs.compose.material)
     implementation(libs.compose.ui)
     implementation(libs.lifecycle.compose)

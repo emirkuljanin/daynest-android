@@ -14,7 +14,7 @@ import kotlinx.coroutines.launch
 
 internal sealed interface CatalogScreen {
     data object Browse : CatalogScreen
-    data class Edit(val original: Product?) : CatalogScreen
+    data class Edit(val original: Product?, val barcode: String? = null) : CatalogScreen
     data class Log(val item: Product) : CatalogScreen
     data class Review(val summary: ImportReview) : CatalogScreen
 }
@@ -111,6 +111,20 @@ internal class CatalogViewModel(private val repository: CatalogRepository) : Vie
         results = null
         results = repository.find(query)
         notice = result to count
+    }
+
+    fun scanned(code: RetailCode) {
+        if (screen != CatalogScreen.Browse || results == null) return
+        runAction {
+            for (key in code.keys) {
+                val existing = repository.find(key).products.firstOrNull { it.code == key }
+                if (existing != null) {
+                    screen = CatalogScreen.Log(existing)
+                    return@runAction
+                }
+            }
+            screen = CatalogScreen.Edit(null, code.raw)
+        }
     }
 
     fun save(item: Product, editing: Boolean) = runAction {
