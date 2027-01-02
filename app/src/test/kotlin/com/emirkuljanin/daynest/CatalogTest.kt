@@ -66,7 +66,13 @@ class CatalogTest {
     @Test fun shortCodesAndTheirLongFormsFindEachOtherWithExactPriority() = runBlocking {
         val model = CatalogViewModel(store)
         model.open(Slot.LUNCH, day)
-        for ((short, long) in listOf("96385074" to "00000096385074", "04252614" to "042100005264")) {
+        val pairs = listOf(
+            "96385074" to "000096385074",
+            "96385074" to "0000096385074",
+            "96385074" to "00000096385074",
+            "04252614" to "042100005264",
+        )
+        for ((short, long) in pairs) {
             val savedShort = item.copy(code = short)
             val savedLong = item.copy(code = long)
             val shortCode = requireNotNull(RetailCode.parse(short, compressed = short == "04252614"))
@@ -79,11 +85,32 @@ class CatalogTest {
             model.scanned(longCode)
             assertEquals(CatalogScreen.Log(savedLong), model.screen)
             model.back()
+            model.scanned(shortCode)
+            assertEquals(CatalogScreen.Log(savedShort), model.screen)
+            model.back()
             store.remove(short)
             model.scanned(shortCode)
             assertEquals(CatalogScreen.Log(savedLong), model.screen)
             model.back()
+            store.remove(long)
         }
+        model.close()
+    }
+
+    @Test fun paddedLookupCannotMistakeCompressedUpcForEan() = runBlocking {
+        val model = CatalogViewModel(store)
+        val short = "04301141"
+        val padded = requireNotNull(RetailCode.parse("00000004301141"))
+        assertEquals("043010000011", requireNotNull(RetailCode.parse(short, compressed = true)).keys[1])
+        store.save(item.copy(code = short), false)
+        model.open(Slot.LUNCH, day)
+        model.scanned(padded)
+        assertEquals(CatalogScreen.Edit(null, padded.raw), model.screen)
+        model.back()
+        val exact = item.copy(code = padded.raw, name = "Exact")
+        store.save(exact, false)
+        model.scanned(padded)
+        assertEquals(CatalogScreen.Log(exact), model.screen)
         model.close()
     }
 
@@ -166,7 +193,8 @@ class CatalogTest {
 
     @Test fun unsupportedAndTruncatedFilesDoNotMutateCatalog() = runBlocking {
         store.save(item, false)
-        for (bad in listOf("no,columns\n1,2", "{\"daynestCatalog\":2,\"products\":[]}", "{\"products\":[", header + "1122\t\"no end")) {
+        val invalidSource = """{"daynestCatalog":1,"products":[{"code":"0022","name":"Demo","origin":"REVIEWED_LABEL","basis":"G100","kcal":4}]}"""
+        for (bad in listOf(invalidSource, "no,columns\n1,2", "{\"daynestCatalog\":2,\"products\":[]}", "{\"products\":[", header + "1122\t\"no end")) {
             file = bad.toByteArray()
             val problem = try { store.preview("test"); null } catch (e: CatalogFailure) { e.problem }
             assertEquals(CatalogProblem.INVALID_FILE, problem)

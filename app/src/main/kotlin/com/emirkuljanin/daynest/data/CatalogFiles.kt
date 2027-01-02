@@ -152,7 +152,12 @@ internal object CatalogFiles {
             }
         }
         endObject()
-        val source = Origin.valueOf(requireNotNull(fields["origin"]))
+        val source = when (fields["origin"]) {
+            "PERSONAL" -> Origin.PERSONAL
+            "OPEN_FOOD_FACTS" -> Origin.OPEN_FOOD_FACTS
+            "USDA" -> Origin.USDA
+            else -> throw CatalogFailure(CatalogProblem.INVALID_FILE)
+        }
         require(reviewedLabel == null || source == Origin.PERSONAL)
         return Product(
             requireNotNull(fields["code"]), requireNotNull(fields["name"]), fields["brand"].orEmpty(),

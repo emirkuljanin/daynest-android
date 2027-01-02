@@ -10,11 +10,16 @@ internal class RetailCode private constructor(val raw: String, val keys: List<St
             if (!validCheckDigit(digits)) return null
             val keys = linkedSetOf(raw, digits)
             val gtin = digits.padStart(14, '0')
-            if (digits.length != 8 && gtin.startsWith('0')) {
+            if (gtin.startsWith('0')) {
                 keys.add(gtin.takeLast(13))
                 if (gtin.startsWith("00")) keys.add(gtin.takeLast(12))
             }
-            if (gtin.startsWith("000000")) keys.add(gtin.takeLast(8))
+            if (gtin.startsWith("000000")) {
+                val suffix = gtin.takeLast(8)
+                // A bare catalog key carries no symbology. Avoid a conflicting compressed UPC.
+                val upc = expand(suffix)?.takeIf(::validCheckDigit)
+                if (upc == null || upc.padStart(14, '0') == gtin) keys.add(suffix)
+            }
             keys.add(gtin)
             if (gtin.startsWith("00")) {
                 // A catalog key is just digits. Never guess a UPC-E alias that could also be EAN-8.
