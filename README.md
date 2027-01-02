@@ -26,3 +26,9 @@ On macOS or Linux use `./gradlew` with the same tasks. Find the debug build at `
 6. Open **Meals → Barcode catalog** to create or import a food, then log it by barcode. See [catalog files and a sample](docs/catalog.md). Choose **Scan barcode** for the camera or **New product → Scan nutrition label** to review values from an English label. See [offline scanning](docs/scanning.md) for supported inputs and manual options.
 
 See [screen behaviour](docs/product.md), [status and verification](docs/status.md) and [architecture decisions](docs/adr/README.md).
+
+## License
+
+Daynest for Android is available under the [MIT License](LICENSE.md). Keep the copyright and permission notice when redistributing copies or substantial portions of the software.
+
+Third-party tools and libraries retain their own licenses. The Gradle wrapper includes its Apache 2.0 license. The [catalog guide](docs/catalog.md) covers the separate terms and attribution for imported food data.
