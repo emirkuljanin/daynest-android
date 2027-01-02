@@ -81,8 +81,8 @@ internal fun CatalogDialog(
                                     verticalArrangement = Arrangement.spacedBy(10.dp),
                                 ) {
                                     when (screen) {
-                                        CatalogScreen.Browse -> BrowseCatalog(model)
-                                        is CatalogScreen.Edit -> ProductEditor(model, screen.original)
+                                        CatalogScreen.Browse -> BrowseCatalog(model, hinge)
+                                        is CatalogScreen.Edit -> ProductEditor(model, screen.original, screen.barcode, hinge)
                                         is CatalogScreen.Review -> ReviewImport(model, screen.summary)
                                         is CatalogScreen.Log -> LogProduct(model, screen.item) {
                                             model.close()
@@ -140,8 +140,9 @@ private fun LocalDocumentButton(
 }
 
 @Composable
-private fun BrowseCatalog(model: CatalogViewModel) {
+private fun BrowseCatalog(model: CatalogViewModel, hinge: Hinge?) {
     val page = model.results
+    ScanButton(hinge, page != null && !model.busy, onCode = model::scanned)
     OutlinedTextField(
         value = model.query, onValueChange = { model.search(it) }, enabled = !model.busy,
         label = { Text(stringResource(R.string.catalog_search)) }, singleLine = true,
@@ -229,7 +230,8 @@ private fun ProductInfo(item: Product, showSource: Boolean = true) {
     if (showSource) when (item.origin) {
         Origin.OPEN_FOOD_FACTS -> Caption(stringResource(R.string.catalog_source))
         Origin.USDA -> Caption(stringResource(R.string.catalog_usda))
-        Origin.PERSONAL -> Unit
+        Origin.PERSONAL -> Caption(stringResource(R.string.catalog_manual))
+        Origin.REVIEWED_LABEL -> Caption(stringResource(R.string.catalog_reviewed_label))
     }
 }
 
@@ -278,9 +280,9 @@ private fun LogProduct(model: CatalogViewModel, item: Product, save: (Change.Log
 }
 
 @Composable
-private fun ProductEditor(model: CatalogViewModel, item: Product?) {
+private fun ProductEditor(model: CatalogViewModel, item: Product?, barcode: String?, hinge: Hinge?) {
     val base = item?.nutrition
-    var code by rememberSaveable { mutableStateOf(item?.code ?: model.query.trim().takeIf(::validBarcode).orEmpty()) }
+    var code by rememberSaveable { mutableStateOf(item?.code ?: barcode ?: model.query.trim().takeIf(::validBarcode).orEmpty()) }
     var name by rememberSaveable { mutableStateOf(item?.name.orEmpty()) }
     var brand by rememberSaveable { mutableStateOf(item?.brand.orEmpty()) }
     var basis by rememberSaveable { mutableStateOf(item?.basis ?: Basis.SERVING) }
@@ -288,16 +290,38 @@ private fun ProductEditor(model: CatalogViewModel, item: Product?) {
     var protein by rememberSaveable { mutableStateOf(base?.protein.editable()) }
     var carbs by rememberSaveable { mutableStateOf(base?.carbs.editable()) }
     var fat by rememberSaveable { mutableStateOf(base?.fat.editable()) }
+    var scanned by rememberSaveable { mutableStateOf(false) }
+    var labelSource by rememberSaveable { mutableStateOf(false) }
+    var suggested by rememberSaveable { mutableStateOf<Basis?>(null) }
+    var confirmed by rememberSaveable { mutableStateOf(true) }
+    if (barcode != null) Text(stringResource(R.string.scan_miss))
     if (item == null) {
+        ScanButton(hinge, !model.busy, onLabel = { draft ->
+            if ((kcal.isBlank() && draft.kcal != null) || (protein.isBlank() && draft.protein != null) ||
+                (carbs.isBlank() && draft.carbs != null) || (fat.isBlank() && draft.fat != null)
+            ) labelSource = true
+            if (kcal.isBlank()) kcal = draft.kcal.editable()
+            if (protein.isBlank()) protein = draft.protein.editable()
+            if (carbs.isBlank()) carbs = draft.carbs.editable()
+            if (fat.isBlank()) fat = draft.fat.editable()
+            suggested = draft.basis
+            scanned = true
+            confirmed = false
+        })
+        if (scanned) Text(stringResource(R.string.scan_verify), color = MaterialTheme.colorScheme.primary)
         Field(R.string.catalog_code, code, KeyboardType.Number, 14) { code = it }
         Caption(stringResource(R.string.catalog_code_hint))
     } else Text(code)
     Field(R.string.name, name, KeyboardType.Text, 120) { name = it }
     Field(R.string.catalog_brand, brand, KeyboardType.Text, 80) { brand = it }
+    if (!confirmed) {
+        suggested?.let { Caption(stringResource(R.string.scan_suggestion, stringResource(it.label))) }
+        Text(stringResource(R.string.scan_basis), fontWeight = FontWeight.Bold)
+    }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Basis.entries.filter { it != Basis.LABEL100 || item?.basis == it }.forEach { option ->
             FilterChip(
-                selected = option == basis, onClick = { basis = option },
+                selected = confirmed && option == basis, onClick = { basis = option; confirmed = true },
                 label = { Text(stringResource(option.label)) },
             )
         }
@@ -306,10 +330,11 @@ private fun ProductEditor(model: CatalogViewModel, item: Product?) {
     Field(R.string.protein_g, protein) { protein = it }
     Field(R.string.carbs_g, carbs) { carbs = it }
     Field(R.string.fat_g, fat) { fat = it }
-    val valid = validBarcode(code) && name.isNotBlank() && (name + brand).none { it.isISOControl() } &&
+    val valid = confirmed && validBarcode(code) && name.isNotBlank() && (name + brand).none { it.isISOControl() } &&
         kcal.amount() != null && listOf(protein, carbs, fat).all { it.isBlank() || it.amount() != null }
     Primary(R.string.catalog_save, valid && !model.busy) {
         val nutrition = Nutrition(kcal.amount() ?: return@Primary, protein.amount(), carbs.amount(), fat.amount())
-        model.save(Product(code, name.trim(), brand.trim(), basis, nutrition, item?.origin ?: Origin.PERSONAL), item != null)
+        val origin = item?.origin ?: if (labelSource) Origin.REVIEWED_LABEL else Origin.PERSONAL
+        model.save(Product(code, name.trim(), brand.trim(), basis, nutrition, origin), item != null)
     }
 }

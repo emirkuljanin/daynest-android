@@ -12,7 +12,7 @@
 
 **Barcode catalog** opens from Meals and an empty food form. Create, find, correct and remove products offline. Keep the barcode fixed when editing. Use the label basis to scale the amount at logging time. Review imports first and never overwrite an existing record. The [portable catalog](catalog.md) contains products only and can be transferred through a local file. Do not include diary entries, personal goals or check-ins.
 
-The proof of concept still calls for local camera scanning. Preserve leading zeros in barcodes. Let a person correct a missing product manually or review an on-device label read. No remote lookups or SDK metrics. Check for uploads separately from offline operation. Evaluate ZXing-C++ and Tesseract with bundled language files before committing to a scanner.
+**[On-device scanning](scanning.md)** offers live barcode lookup, English nutrition label capture and local files on Android 9 and later. Keep leading zeros. A matching product opens serving review and an unknown code opens an editable draft. Only fill blank fields. Ask the user to confirm the serving basis, review all values and save explicitly. Allow manual input at all times. No remote lookups or SDK metrics. Check network behaviour separately from offline operation.
 
 ## Roadmap
 

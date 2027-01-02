@@ -44,6 +44,22 @@ class NavigationTest {
         compose.onNodeWithText("Go to diary").performScrollTo().performClick()
         compose.onNodeWithText("Food diary").assertIsDisplayed()
     }
+
+    @Test fun returningFromScannerKeepsManualEntryAvailable() {
+        awaitText("Set goal")
+        compose.onNode(hasText("Meals") and hasClickAction()).performClick()
+        compose.onNodeWithText("Barcode catalog").performClick()
+        awaitText("Start with a barcode")
+        compose.onNodeWithText("Scan barcode").performClick()
+        compose.onNodeWithText("Use camera").assertIsDisplayed()
+        compose.onNodeWithText("Return to manual entry").performClick()
+        compose.onNodeWithText("New product").performClick()
+        compose.onNodeWithText("Food name").performTextInput("Demo")
+        compose.onNodeWithText("Scan nutrition label").performScrollTo().performClick()
+        compose.onNodeWithText("Return to manual entry").performClick()
+        compose.onNodeWithText("Demo").performScrollTo().assertIsDisplayed()
+    }
+
     @Test fun saveBarcodeAndLogHalfOfOneHundredGrams() {
         awaitText("Set goal")
         compose.onNode(hasText("Meals") and hasClickAction()).performClick()

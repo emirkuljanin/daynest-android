@@ -23,6 +23,6 @@ On macOS or Linux use `./gradlew` with the same tasks. Find the debug build at `
 3. Open **Diary**. Edit an entry or save the entire section as a meal. Set the recipe yield. Reuse a fraction of it from **Meals**.
 4. Change the day from the calendar. Add water or log a serving. Reopen the app and check that each day retained its records.
 5. Resize with an editor open. A wide window shows related information alongside the main screen. Large windows use a side rail.
-6. Open **Meals → Barcode catalog** to create or import a food, then log it by barcode. See [catalog files and a sample](docs/catalog.md). Camera capture is pending.
+6. Open **Meals → Barcode catalog** to create or import a food, then log it by barcode. See [catalog files and a sample](docs/catalog.md). Choose **Scan barcode** for the camera or **New product → Scan nutrition label** to review values from an English label. See [offline scanning](docs/scanning.md) for supported inputs and manual options.
 
 See [screen behaviour](docs/product.md), [status and verification](docs/status.md) and [architecture decisions](docs/adr/README.md).

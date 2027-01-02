@@ -8,9 +8,10 @@ class LayerTest {
     private val base = "com.emirkuljanin.daynest"
     private val scope = Konsist.scopeFromDirectory("app/src/main/kotlin")
     private val boundaries = mapOf(
-        "domain" to listOf("android.", "androidx.", "org.json.", "$base.data.", "$base.ui."),
+        "domain" to listOf("android.", "androidx.", "org.json.", "$base.data.", "$base.ui.", "$base.capture."),
         "ui" to listOf("$base.data.", "android.database.", "androidx.sqlite.", "androidx.room."),
-        "data" to listOf("$base.ui.", "androidx.compose."),
+        "data" to listOf("$base.ui.", "$base.capture.", "androidx.compose."),
+        "capture" to listOf("$base.ui.", "$base.data.", "androidx.compose.", "android.database."),
     )
 
     @Test fun importsRespectLayers() {
